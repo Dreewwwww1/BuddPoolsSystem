@@ -1,0 +1,74 @@
+Budd Pools and Spas - test report
+Run: 2026-12-07 14:17:28
+
+PASS UT-01  [UC-004] Search by part number finds exactly that product
+PASS UT-02  [UC-004] Search by partial name is case-insensitive; category filter narrows results
+PASS UT-03  [UC-004] Inactive products are hidden from associates but visible to the manager
+PASS UT-04  [UC-004/UC-005] Low stock = row exists and quantity <= reorder level (boundary included)
+PASS UT-05  [UC-002] Add product rejects a duplicate part number
+PASS UT-06  [UC-002] Add product rejects negative price, unknown supplier/category and bad location
+PASS UT-07  [UC-003] Move more than available is rejected and changes nothing
+PASS UT-08  [UC-005] Adjustments over 20% of on-hand stock need manager approval; exactly 20% and managers do not
+PASS UT-09  [UC-005] Adjustment needs a reason and an existing stock record
+PASS UT-10  [UC-006] Availability verdicts: at counter, other locations, partial, none
+PASS UT-11  [UC-001] Correct credentials sign in
+PASS UT-12  [UC-001] Wrong password and unknown email give the same generic message
+PASS UT-13  [UC-001] Password rule: 8+ characters, a digit and a special character
+PASS UT-14  [NFR-S01] Passwords are salted PBKDF2 hashes, never plain text
+PASS UT-15  [UC-007] Sale totals: subtotal, 6.625% tax rounded to cents, total
+PASS UT-16  [UC-007] Cannot add more than the selling location has (also across repeated adds)
+PASS UT-17  [UC-007] Completing needs at least one item and a payment equal to the total
+PASS IT-01  [UC-002] Add product writes one PRODUCT, one INVENTORY row and one RECEIVE transaction
+PASS IT-02  [UC-003] Move updates both stock rows and logs one TRANSFER with before/after quantities
+PASS IT-03  [UC-003] Moving to a location with no stock row creates that row
+PASS IT-04  [UC-003/UC-005] A move that drops the source to the reorder level creates exactly one alert
+PASS IT-05  [UC-003/receive] Receiving enough stock switches the alert off
+PASS IT-06  [UC-005] Adjustment writes an ADJUST transaction with employee and reason
+PASS IT-07  [UC-007] Finalizing a sale deducts stock, logs SALE transactions with the order id and completes the order
+PASS IT-08  [UC-007] An open order does not reserve stock: the second order fails at completion
+PASS IT-09  [UC-002/UC-007] Pool Cleaner 203: selling 5 takes Retail from 12 to 7 and raises a low-stock alert
+PASS IT-10  [UC-005] Further drops while already low update the alert instead of duplicating it
+PASS IT-11  [NFR-R01] A failure half-way through completing a sale rolls everything back
+PASS IT-12  [NFR-R01] A failure half-way through a move leaves both locations untouched
+PASS IT-13  [UC-001] Password reset replaces the stored hash; the old password stops working
+PASS IT-14  [NFR-R01] Commit hook (the SQLite save) runs once per successful transaction and never after a failure
+SKIP IT-15  [NFR-R01] SQLite round trip: save everything, load into a new Db, nothing differs
+       sqlite-jdbc jar not on the classpath
+PASS IT-16  [10.1 SQL] Table definitions match the Java entities (same order, every column present)
+PASS IT-17  [UC-007] Walk-in sale keeps a null customer; a customer sale keeps the customer id
+PASS IT-18  [Sample data] Seed data is consistent: every foreign key points at an existing row
+PASS ST-01  [UC-001] Manager signs in and sees the dashboard with restock tasks
+PASS ST-02  [UC-001] Wrong password is refused and no menu appears
+PASS ST-03  [UC-001] Forgot password: reset code, new password, then sign in with it
+PASS ST-04  [UC-001] A weak new password is refused during reset
+PASS ST-05  [UC-001/NFR-S01] Roles: a retail associate has no add-product option and is refused if she types it
+PASS ST-06  [UC-004] Search: results table, product detail with LOW STOCK flag, and a no-match message
+PASS ST-07  [UC-006] Availability: at counter, elsewhere in the store, and partial
+PASS ST-08  [UC-002] Warehouse associate adds Pool Cleaner 203; product, stock row and RECEIVE record exist
+PASS ST-09  [UC-003] Move 5 pumps from Warehouse to Retail
+PASS ST-10  [UC-003] Moving more than exists is refused with the available amount
+PASS ST-11  [UC-003/receive] Receive a shipment: Warehouse pumps 15 -> 40
+PASS ST-12  [UC-005] Small adjustment (damaged, 2 units) goes through without approval
+PASS ST-13  [UC-005] Large adjustment needs a manager sign-in; approval is recorded
+PASS ST-14  [UC-005] Approval by someone who cannot approve is refused and stock stays the same
+PASS ST-15  [UC-007] Customer sale: two pumps, total $533.10, stock deducted, low-stock notice
+PASS ST-16  [UC-007] Walk-in sale with the wrong payment is refused; cancelling leaves stock alone
+PASS ST-17  [UC-007] Asking for more than the counter holds is refused
+PASS ST-18  [UC-002/UC-007] End to end: add Pool Cleaner 203 (12), sell 5, stock 7 raises a low-stock alert
+PASS ST-19  [NFR-P01] Performance: search across 1,500 products answers in under 2 seconds
+       note: 1,503 products; search + low-stock search took 55 ms
+PASS ST-20  [NFR-R01] Reliability: a crash while completing a 2-item sale leaves stock, transactions and the order intact
+PASS ST-21  [NFR-S01] Security: inactive account refused; stored passwords are hashes; warehouse cannot sell
+PASS UT-18  [UC-001] Five failed sign-ins lock the account for 15 minutes
+PASS UT-19  [UC-002] Unit price must be greater than unit cost
+PASS UT-20  [UC-005] Approval rule: more than 20% needs a manager; when stock is 0 any change does
+PASS IT-19  [UC-007] Finalizing an already COMPLETE order returns it and does not sell or deduct again
+PASS ST-22  [UC-001/NFR-S01] Five wrong passwords lock the account even if the sixth try is correct
+
+Summary
+  Unit         pass 20   fail 0   skipped 0
+  Integration  pass 18   fail 0   skipped 1
+  System       pass 22   fail 0   skipped 0
+  TOTAL        pass 60   fail 0   skipped 1
+
+Not automated: NFR-U01 (usability) is checked by hand.
